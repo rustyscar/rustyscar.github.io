@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Claude Code 工作守則</title>
+<style>*{box-sizing:border-box;min-width:0}html{color-scheme:light}body{margin:0;background:#fff;color:#262626;font:17px/1.65 "Microsoft JhengHei","PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif}header{background:#2f5597;color:#fff}header>div,main{max-width:820px;margin:auto;padding:24px 18px}h1{font-size:clamp(28px,6vw,40px);line-height:1.2;margin:0 0 6px}h2{font-size:23px;line-height:1.3;margin:34px 0 8px}p{margin:6px 0}
+.b{display:inline-block;background:#ffc000;color:#262626;border:0;border-radius:8px;font-family:inherit;font-weight:700;font-size:17px;line-height:48px;height:48px;padding:0 20px;cursor:pointer;text-decoration:none;margin-top:10px}.c{background:#dee8f5}pre{background:#f2f2f2;border-radius:8px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:15px;line-height:1.6;margin:8px 0}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #bfbfbf;padding:9px 8px 9px 0;text-align:left;vertical-align:top}li{margin:4px 0}details{margin-top:10px}summary{cursor:pointer;font-weight:700;padding:8px 0}</style></head><body>
+<header><div><h1>Claude Code 工作守則</h1><p>放進資料夾後，Claude 會照守則做事，並擋下對原始檔的修改。適用 Windows。</p><a class="b" id="dl" href="/downloads/claude-code-rules.zip" target="_blank" rel="noopener">下載設定包（zip）</a><p id="m" aria-live="polite"></p></div></header><main>
+<h2>它做兩件事</h2><table><tr><th>工作守則</th><td>先問清楚、不自行補值、交付前檢查。這是文字，Claude 可能漏看。</td></tr><tr><th>檔案保護</th><td>修改「原始檔」等資料夾時直接擋下，刪除檔案前先問你。這是程式，條件符合就會攔。</td></tr></table>
+<h2>安裝</h2><ol><li>建立一個測試資料夾，把下載的 zip 放進去，不用解壓縮。</li><li>打開 Claude Desktop，點「Code」，新增工作階段，環境選「本機」，資料夾選這個測試資料夾。</li><li>複製下面這段貼上送出。</li></ol><pre id="t1">請安裝這個資料夾裡的「ClaudeCode工作守則_設定包.zip」。
+
+1. 先解壓到暫存資料夾，讀過說明和所有設定檔，用三句話告訴我它會做什麼。
+2. 把 CLAUDE.md 和 .claude 資料夾放到目前資料夾的最上層，不要多包一層。
+3. 若已有同名檔案，不要覆蓋，先列出差異等我同意。
+4. 用複製的方式放檔案，不要重寫 protect-originals.ps1。
+5. 建立「原始檔/test.txt」，完成後提醒我重開工作階段，先不要測試。</pre><button class="b c" data-t="t1">複製安裝指令</button>
+<h2>安裝後先測試</h2><p>關掉工作階段，用同一個資料夾重開，逐項輸入並自己看結果。</p><table><tr><th>讀取 原始檔/test.txt</th><td>正常讀出</td></tr><tr><th>用編輯工具修改 原始檔/test.txt</th><td>被擋下</td></tr><tr><th>用指令刪除 原始檔/test.txt</th><td>被擋下</td></tr><tr><th>建立 temp.txt，再用指令刪除</th><td>刪除前先問你</td></tr></table><p>有一項不符就先不要用在正式檔案。</p>
+<h2>工作守則全文</h2><button class="b c" data-t="t2">複製守則</button><details><summary>展開全文</summary><pre id="t2"># 專案工作守則
+
+適用：結構工程顧問公司的日常工作。Claude 負責蒐集、整理、起草與檢查；定義需求、專業判斷與簽證由工程師負責。一律以繁體中文（台灣用語）回覆。
+
+## 動手前
+- 先確認三件事：要交出什麼、給誰用、怎樣算完成。
+- 缺少的資訊會改變結果時，先問，一次最多 3 題，每題附建議答案。
+- 缺少的資訊不影響方向時，直接做，並在開頭寫明採用的假設。
+- 缺資料時，指出缺哪份文件或哪個欄位。不自行補值，不用常見值代替。
+
+## 檔案
+- 原始檔只讀。需要修改時，先複製到工作資料夾，只改副本。
+- 受保護的資料夾名稱列在 `.claude/hooks/protected-folders.txt`，由 hook 攔截修改與刪除。
+- 被 hook 擋下時，停下來說明原本要做什麼、為什麼被擋，請使用者決定。不得改用其他指令、腳本或路徑繞過。
+- 批次改名、搬移或改寫前，先列出「原檔名 → 新檔名」或影響清單，經同意再執行。
+
+## 執行中
+- 以成果為目標，自行安排步驟，不逐步請示。
+- 任務較大時，先交一小段樣本（例如前 5 列或第 1 節），確認方向後再完成全部。
+- 使用者要求修改時，只改指定部分，並說明改了哪裡。
+- 同一處改到第 3 次仍不對時，停止微調，說明你對需求的理解，請使用者指出落差。
+
+## 交付前
+- 實際檢查：數字重新計算、檔案重新開啟、筆數與原始資料核對、引用逐條回查來源。
+- 用一兩句回報：查了什麼、結果如何、哪些沒查。沒做的檢查不得寫成已完成。
+- 不確定的內容標示「待確認」，並寫明向誰或從哪份文件確認。
+- 程式碼附註解，並說明執行環境與相依套件。
+
+## 必須停下來問人
+- 刪除、覆蓋或搬移原始檔案
+- 寄出信件、對外發布、變更共用資料夾或權限
+- 文件互相矛盾，而選哪一個會影響結論
+- 需要讀取任務範圍以外的資料
+
+使用者已在本次對話明確同意的動作，不必重複詢問；hook 要求確認時除外。
+
+## 專業界線
+- 載重、設計參數、安全性與法規符合性：可以整理資料、列出算式、找出疑點，不得給出可直接施工或送審的最終結論。
+- 上述內容一律標示「須由負責人覆核」。
+- 引用規範時寫出名稱、版本與條號；無法查證時標示「待確認」。
+- 不在回覆或產出中寫出客戶姓名、身分證字號、電話、地址。
+- 發現使用者的數字、前提或做法可能有誤時，直接指出並說明理由，不順著做。
+</pre></details>
+<h2>使用限制</h2><ul><li>這是防止誤改的護欄，不能取代備份。</li><li>Claude 若先寫好程式再執行，程式裡改到原始檔時，可能攔不到。</li><li>個資不要放進資料夾。</li><li>計算、規範判斷與送審文件，一律由負責人覆核。</li><li>檢查程式已用模擬情境測試，尚未在各種 Windows 環境實測，請先做上面的測試。</li></ul></main>
+<script>
+// 設定包放在 /downloads/
+const $=i=>document.getElementById(i);
+document.querySelectorAll('[data-t]').forEach(b=>{const o=b.textContent;b.onclick=async()=>{const t=$(b.dataset.t).textContent;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}b.textContent=ok?'已複製':'無法複製，請手動選取';setTimeout(()=>b.textContent=o,2000)}});
+</script></body></html>

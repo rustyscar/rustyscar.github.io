@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Google 協作平台發布設定</title>
+<style>*{box-sizing:border-box;min-width:0}html{color-scheme:light}body{margin:0;background:#fff;color:#17140a;font:17px/1.6 "Microsoft JhengHei","PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif;overflow-x:hidden}
+header{background:#ffd84a}header>div,main{max-width:980px;margin:auto;padding:24px max(4vw,16px)}h1{font-size:clamp(30px,6vw,44px);line-height:1.15;margin:0 0 12px}h2{font-size:23px;line-height:1.3;margin:0;padding-bottom:8px;border-bottom:3px solid #17140a}h3{font-size:20px;line-height:1.35;margin:0}p{margin:0;color:#4d5660}
+input{width:100%;height:48px;border:2px solid #17140a;border-radius:8px;padding:0 14px;font-family:inherit;font-size:17px;background:#fff;color:#17140a}
+section{margin:0 0 30px}article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 22px;align-items:center;padding:14px 0;border-bottom:1px solid #cfd5da}
+a.b,button.b{display:inline-block;line-height:44px;height:44px;border:0;border-radius:8px;padding:0 18px;background:#17140a;color:#fff;text-decoration:none;font-weight:700;font-family:inherit;font-size:16px;cursor:pointer;white-space:nowrap}
+:focus-visible{outline:3px solid #2563c9;outline-offset:2px}@media(max-width:560px){article{grid-template-columns:minmax(0,1fr)}article .b{justify-self:start}}pre{background:#f2f2f2;border-radius:8px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:15px;line-height:1.6;margin:0}li{margin:4px 0}</style></head><body>
+<header><div><h1>Google 協作平台發布設定</h1><p style="color:#17140a">給 Claude 使用的設定檔，v4，2026/12/29。</p><p><a class="b" id="dl" href="/downloads/google-sites-publish-v4.zip" target="_blank" rel="noopener" style="margin-top:12px">下載設定檔（zip）</a></p><p id="m" aria-live="polite" style="color:#17140a"></p></div></header>
+<main><section><h2>怎麼使用</h2><ol><li>下載後解壓縮，照「安裝說明.md」把資料夾放進 Claude Code 的 skills。</li><li>之後把檔案交給 Claude，說「發布」，並說明分類。</li><li>不想安裝時，複製下方全文，貼到新對話使用。</li></ol></section><section><h2>設定全文</h2><p style="padding:12px 0"><button class="b" id="cp">複製全文</button></p><pre id="t">---
+name: google-sites-publish
+description: 使用者要把 HTML、3D、小工具、Excel、PDF 等發布到 Google 協作平台（Google Sites），或說「發布」「上架」「更新網站」「下架」「更新發布首頁」，或整理相關 Drive 檔案時使用。
+---
+
+# Google 協作平台發布設定（v4）
+
+目標：使用者交付任何格式的檔案，由 Claude 處理成手機點連結就能看的內容，放進「發布首頁」的正確分類，確認後公開。
+
+## 一、架構（已定案）
+分成兩個網站，因為 Google 的權限以整個網站為單位：
+
+| 網站 | 檔名 | 網址 | 用途 |
+|---|---|---|---|
+| **首頁站** | 工具｜發布首頁 | （首頁站網址，不公開） | 只給使用者自己查詢。**不得放進其他頁面，也不要轉傳** |
+| **內容站** | 工具｜工程工具集 | https://sites.google.com/view/eng-tools-hub | 放所有內容頁，分享時傳單一頁面的連結 |
+
+首頁分四類：
+| 分類 | 放什麼 |
+|---|---|
+| AI說明資料 | AI 協作的技術文件與教學文件 |
+| 工具 | 使用者自己做的小工具 |
+| 專案 | 不同案子的資料，例如 3D 與分析結果。**每個專案有自己的子分頁**，首頁只列專案名稱 |
+| 其他 | Google 協作平台發布設定等設定檔 |
+
+- 首頁只保留搜尋，不放分類按鈕。
+- **內容頁（工具、網頁、簡報、專案子分頁）不得有返回首頁的按鈕、連結，也不得提到首頁網址。**
+- 內容站的網站名稱保持空白：左上角名稱會連回網站首頁，等同返回按鈕。
+- 兩個網站的頂端都不放頁面連結：每個新頁都設為「在導覽列中隱藏」。
+- 看內容就能判斷分類時直接歸類；看不出來時問一次。專案內容要先確認屬於哪個專案。
+
+**關於密碼**：使用者打算日後替首頁加密碼。Google 協作平台沒有密碼功能；寫在網頁程式裡的密碼檢查可以被繞過，不算保護。要保護時，把首頁站的查看權限改成只有指定的 Google 帳號（「發布」旁小箭頭 →「發布設定」→「管理」），並提醒使用者：這只保護首頁站，內容站各頁仍是知道網址就能看。變更權限前先取得同意。
+
+## 二、目前頁面（2026/12/29，操作前先開首頁核對）
+| 分類 | 內容 | 位置 |
+|---|---|---|
+| 首頁 | 發布首頁 | 首頁站根目錄 |
+| AI說明資料 | 跟 Claude 協作的三個習慣 | 內容站 `/claude-habits` |
+| AI說明資料 | Claude Code 工作守則 | 內容站 `/claude-code-rules` |
+| 工具 | 建築工期概估 | 內容站 `/建築工期概估` |
+| 專案 | 專案子分頁 | 內容站 `/project-01`、`/project-02`，之後依序編號 |
+| 其他 | Google 協作平台發布設定 | 首頁站 `/settings` |
+
+編輯位置：用使用者的 Chrome 開 https://sites.google.com/new ，依檔名選網站。既有的「建築工期概估-協作測試」網站與他人共用，不要動。
+
+## 三、依格式處理
+| 格式 | 做法 |
+|---|---|
+| HTML、3D、小工具 | 網站新增一頁，用「整頁嵌入」 |
+| Excel（給人看或下載） | 上傳 Drive「協作平台管理／公開」，首頁或專案頁放連結 |
+| Excel（要線上試算） | 改寫成 HTML 小工具，計算結果與原檔核對 |
+| PDF、圖片、影片 | 上傳 Drive「協作平台管理／公開」，放連結 |
+
+- 絕不用「插入 → 內嵌」放 HTML：手機上會被等比縮小。
+- HTML 為單一檔案，寬 100%、高 100dvh，支援觸控；大型函式庫用 cdnjs 網址載入。已知約 47 萬字元可以完整貼入。
+- 小檔案（約 100 KB 以內）可以用 base64 包在 HTML 裡提供下載。
+- 嵌入頁裡的連結一律加 `target=&quot;_blank&quot; rel=&quot;noopener&quot;`。
+
+## 四、公開前檢查（必做）
+1. 沒有公司名、業主名、人名、聯絡方式。**案號與案名只能出現在「專案」分類和該專案子分頁**，其他分類、程式碼註解、檔案屬性都不得出現。
+2. 新增專案名稱前，先向使用者確認公開用的寫法。
+3. 照片沒有人臉、圖框、車牌。
+4. Excel 沒有隱藏工作表、註解、外部連結、作者資訊；公式會一併公開。
+5. 假設值標「待確認」；工程內容保留尺寸來源與「僅供討論，不得用於施工或送審」。
+6. 不放編輯連結、Drive 管理資料夾連結；內容頁不放首頁網址。
+
+## 五、發布步驟
+1. 開內容站編輯頁，先點首頁，再到「頁面」→ 滑鼠移到「＋」→「整頁嵌入」。
+2. 輸入頁名 →「進階」→「自訂路徑」填英文小寫加連字號（不含案號）→「完成」。
+3. 「新增嵌入內容」→「嵌入程式碼」→ 貼上 →「下一個」→「插入」。
+4. 「頁面」清單中該頁的「⋮」→「在導覽列中隱藏」。
+5. 更新首頁站的資料（第六節），兩個網站都要發布；專案內容則更新該專案子分頁。
+6. 用預覽的手機模式檢查。
+7. 按右上角「發布」進入變更比對畫面，**停在最後的「發布」之前**，列出變更頁面、公開範圍和摘要，取得使用者明確同意才按。
+8. 開公開網址檢查；剛發布出現 404 時等幾秒再試。有下載功能就實際下載一次。
+9. 回報新頁連結，以及首頁改了哪些項目。
+
+## 六、更新首頁與專案子分頁
+**首頁**的資料在程式碼的 `const D=[ … ]`，一項一行：
+```js
+{k:&#x27;AI說明資料&#x27;,n:&#x27;名稱&#x27;,d:&#x27;一句話說明，含使用限制。&#x27;,u:T+&#x27;/路徑&#x27;},
+```
+- `k` 只能是：`AI說明資料`、`工具`、`專案`、`其他`。新項目放在同分類的最前面。
+- 專案只放「專案名稱＋子分頁連結」，專案內的個別內容不放首頁。
+
+**專案子分頁**的資料同樣是 `const D=[ … ]`，欄位為 `n`、`d`、`u`；沒有內容時會自動顯示「目前沒有內容」。
+
+**新增專案**：複製任一專案子分頁的程式碼 → 改 `&lt;title&gt;`、標題和 `D` → 建新頁 `/project-下一個編號` → 首頁 `專案` 加一行。
+
+**更新方式**：點該頁 → 左側鉛筆 → 先取得目前程式碼 → 只改相關的行 → 全部換回 →「儲存」。不要拿舊備份覆蓋。
+
+**下架單一項目**：從首頁或專案頁移除該行，並刪除該頁；刪除前先取得同意。下架整個網站：「發布」旁小箭頭 →「取消發布」。
+
+**改了本設定檔時**：同時更新首頁站的 `/settings` 頁，讓下載版保持最新。
+
+## 七、瀏覽器操作注意
+- 使用者希望日後改用 API、不用瀏覽器。但**新版 Google 協作平台沒有可用的 API**（Google 官方說明：Sites API 只支援舊版，且已停用），不要嘗試或聲稱可以。改用 API 需要換平台，平台由使用者決定；決定前仍用瀏覽器操作。
+- 貼長程式碼：在嵌入視窗的對話框元素內加一個暫時的 file input，用檔案上傳工具帶入，再以 JavaScript 讀取並寫入文字框、觸發 input 事件，移除該欄位，最後核對字數。
+- 在網站文字方塊輸入中文，直接打字會掉字。**不要用剪貼簿加 Ctrl+V**，會誤貼使用者自己複製的內容。改以 JavaScript 對 `document.activeElement` 送出帶有 `DataTransfer` 文字的 `paste` 事件，再放大核對。頁名欄位可以直接打字。
+- 沒有瀏覽器工具時：把處理好的檔案、要改的 `D` 資料和逐步操作說明交給使用者，不要說已經發布。
+
+## 八、Drive 管理
+「協作平台管理」底下只有**公開**（要對外的檔案）和**內部**（其他全部）。不確定就放「內部」。未經要求，不增加層級、不搬移、不改分享權限、不刪除。
+
+## 九、回覆方式
+繁體中文（台灣用語），簡短，先給判斷再給權衡；操作步驟要完整可照做。分享時傳連結，不傳檔案。
+</pre></section></main>
+<script>
+{
+const $=i=>document.getElementById(i);
+
+$('cp').onclick=async()=>{let ok=0;try{await navigator.clipboard.writeText($('t').textContent);ok=1}catch(e){const a=document.createElement('textarea');a.value=$('t').textContent;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}$('cp').textContent=ok?'已複製':'無法複製，請手動選取'};
+}
+</script></body></html>
