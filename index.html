@@ -26,7 +26,8 @@ const D=[
 // 五個分頁：每頁有自己的網址（#ai、#company、#tools、#projects、#others），可直接分享
 const K=[['ai','AI說明資料'],['company','公司討論使用'],['tools','工具'],['projects','專案'],['others','其他']];
 const q=document.getElementById('q'),o=document.getElementById('o'),t=document.getElementById('t');
-const item=x=>`<article><div><h3>${x.n}</h3><p>${x.d}</p></div><div class="r">${x.u?`<a class="b" href="${x.u}" target="_blank" rel="noopener">開啟</a>`:''}${x.g?`<a class="b" href="${x.g}" target="_blank" rel="noopener">下載</a>`:''}</div></article>`;
+// 專案在同一分頁切換，其他項目開新分頁
+const item=x=>`<article><div><h3>${x.n}</h3><p>${x.d}</p></div><div class="r">${x.u?`<a class="b" href="${x.u}"${x.k==='專案'?'':' target="_blank" rel="noopener"'}>開啟</a>`:''}${x.g?`<a class="b" href="${x.g}" target="_blank" rel="noopener">下載</a>`:''}</div></article>`;
 const draw=()=>{const w=q.value.trim().toLowerCase(),c=K.find(k=>'#'+k[0]===location.hash)||K[0];
 t.innerHTML=K.map(k=>`<a href="#${k[0]}"${!w&&k===c?' aria-current="page"':''}>${k[1]}</a>`).join('');
 // 有輸入搜尋時跨分頁列出結果；沒有搜尋時只顯示目前分頁
