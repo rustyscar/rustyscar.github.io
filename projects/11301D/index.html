@@ -14,6 +14,6 @@ a.b,button.b{display:inline-block;line-height:44px;height:44px;border:0;border-r
 const D=[
 {n:'屋頂帆形結構 3D 與 SAP 分析結果（v6）',d:'辦公冠頂與住宅屋頂的 3D 模型、應力比、位移與柱底反力。檔案日期 115/12/28。',u:'/projects/11301D/roof-sail/'},
 ];
-document.getElementById('o').innerHTML='<section><h2>專案資料</h2>'+D.map(x=>`<article><div><h3>${x.n}</h3><p>${x.d}</p></div><a class="b" href="${x.u}" target="_blank" rel="noopener">開啟</a></article>`).join('')+'</section>';
+document.getElementById('o').innerHTML='<section><h2>專案資料</h2>'+D.map(x=>`<article><div><h3><a href="${x.u}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${x.n}</a></h3><p>${x.d}</p></div><a class="b" href="${x.u}" target="_blank" rel="noopener">開啟</a></article>`).join('')+'</section>';
 }
 </script></body></html>
