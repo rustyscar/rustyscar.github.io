@@ -5,26 +5,26 @@ header{background:#ffd84a}header>div,main{max-width:980px;margin:auto;padding:24
 input{width:100%;height:48px;border:2px solid #17140a;border-radius:8px;padding:0 14px;font-family:inherit;font-size:17px;background:#fff;color:#17140a}
 section{margin:0 0 30px}article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 22px;align-items:center;padding:14px 0;border-bottom:1px solid #cfd5da}
 a.b,button.b{display:inline-block;line-height:44px;height:44px;border:0;border-radius:8px;padding:0 18px;background:#17140a;color:#fff;text-decoration:none;font-weight:700;font-family:inherit;font-size:16px;cursor:pointer;white-space:nowrap}
-.r{display:flex;gap:8px;flex-wrap:wrap}:focus-visible{outline:3px solid #2563c9;outline-offset:2px}@media(max-width:560px){article{grid-template-columns:minmax(0,1fr)}article .b{justify-self:start}}nav{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;max-width:980px;margin:auto;padding:0 max(4vw,16px);border-bottom:1px solid #cfd5da}nav a{padding:0 18px;line-height:52px;color:#17140a;text-decoration:none;font-weight:700;text-align:center;white-space:nowrap;border-bottom:4px solid transparent}nav a[aria-current]{border-color:#17140a;background:#fff3c4}@media(max-width:560px){nav{padding:0;justify-content:stretch}nav a{padding:0 6px;font-size:16px}}</style></head><body>
+.r{display:flex;gap:8px;flex-wrap:wrap}:focus-visible{outline:3px solid #2563c9;outline-offset:2px}@media(max-width:560px){article{grid-template-columns:minmax(0,1fr)}article .b{justify-self:start}}nav{display:grid;grid-template-columns:repeat(5,auto);justify-content:start;max-width:980px;margin:auto;padding:0 max(4vw,16px);border-bottom:1px solid #cfd5da}nav a{padding:0 18px;line-height:52px;color:#17140a;text-decoration:none;font-weight:700;text-align:center;white-space:nowrap;border-bottom:4px solid transparent}nav a[aria-current]{border-color:#17140a;background:#fff3c4}@media(max-width:560px){nav{padding:0;justify-content:stretch}nav a{padding:0 4px;font-size:clamp(13px,4.2vw,16px)}}</style></head><body>
 <header><div><h1>Rusty Tools</h1><input id="q" type="search" placeholder="搜尋名稱或說明" aria-label="搜尋名稱或說明"></div></header>
 <nav id="t" aria-label="分類"></nav>
 <main><div id="o" aria-live="polite"></div></main>
 <script>
 {
-// 新增項目：在 D 加一行。k 分類（AI說明資料、工具、專案、其他）、n 名稱、d 說明、u 連結、g 下載連結 /downloads/檔名（可省略）
+// 新增項目：在 D 加一行。k 分類（AI說明資料、公司討論使用、工具、專案、其他）、n 名稱、d 說明、u 連結、g 下載連結 /downloads/檔名（可省略）
 const D=[
 {k:'AI說明資料',n:'跟 Claude 協作的三個習慣',d:'AI 使用簡報，共 28 頁。前半講協作方式，後半講 Claude Code 的運作邏輯。',u:'/claude-habits/'},
 {k:'AI說明資料',n:'Claude Code 工作守則',d:'工作守則與檔案保護設定包，含安裝與測試步驟，適用 Windows。',u:'/claude-code-rules/',g:'/downloads/claude-code-rules.zip'},
+{k:'公司討論使用',n:'年終與留任獎金說明',d:'需輸入密碼。草案，未經負責人、會計與勞動法律師覆核。說明年終、留任獎金與升遷制度，可調整數字試算。',u:'/bonus-plan/'},
 {k:'工具',n:'Rido2DXF v2.5.2',d:'把 RIDO 連續壁分析結果（.LST）轉成 DXF 內力與配筋圖，並輸出 Excel 配筋表。適用 Windows 10／11，解壓縮後執行，約 44 MB。僅供討論，不得用於施工或送審，須由負責人覆核。',g:'/downloads/Rido2DXF_v2.5.2.rar'},
 {k:'工具',n:'場址活動斷層距離查詢',d:'點選地圖或輸入座標，列出查詢半徑內的活動斷層與水平距離。圖資來源與年份待確認；僅供討論，不得用於施工或送審，須由負責人覆核。',u:'/fault-distance/'},
 {k:'工具',n:'建築工期概估',d:'依規模與工法概估工期，產生甘特圖，可匯出 Excel 與 MS Project。僅供討論，不得用於施工或送審，須由負責人覆核。',u:'/schedule/'},
 {k:'工具',n:'考勤工具（測試版 1.08）',d:'個人使用，適用 Windows，解壓縮後執行。',g:'/downloads/attendance-1.08.zip'},
 {k:'專案',n:'整理中',d:'公開範圍確認後才會放上內容。'},
-{k:'其他',n:'年終與留任獎金說明',d:'草案，未經負責人、會計與勞動法律師覆核。說明年終、留任獎金與升遷制度，可調整數字試算。',u:'/bonus-plan/'},
 {k:'其他',n:'Google 協作平台發布設定',d:'給 Claude 使用的發布設定檔（v4），含架構、檢查項目與操作步驟。',u:'/publish-settings/',g:'/downloads/google-sites-publish-v4.zip'},
 ];
-// 四個分頁：每頁有自己的網址（#ai、#tools、#projects、#others），可直接分享
-const K=[['ai','AI說明資料'],['tools','工具'],['projects','專案'],['others','其他']];
+// 五個分頁：每頁有自己的網址（#ai、#company、#tools、#projects、#others），可直接分享
+const K=[['ai','AI說明資料'],['company','公司討論使用'],['tools','工具'],['projects','專案'],['others','其他']];
 const q=document.getElementById('q'),o=document.getElementById('o'),t=document.getElementById('t');
 const item=x=>`<article><div><h3>${x.n}</h3><p>${x.d}</p></div><div class="r">${x.u?`<a class="b" href="${x.u}" target="_blank" rel="noopener">開啟</a>`:''}${x.g?`<a class="b" href="${x.g}" target="_blank" rel="noopener">下載</a>`:''}</div></article>`;
 const draw=()=>{const w=q.value.trim().toLowerCase(),c=K.find(k=>'#'+k[0]===location.hash)||K[0];
