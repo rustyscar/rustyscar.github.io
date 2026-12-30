@@ -12,6 +12,7 @@ a.b,button.b{display:inline-block;line-height:44px;height:44px;border:0;border-r
 {
 // 執行環境：任何新版瀏覽器，無相依套件。新增內容：在 D 最前面加一行。n 名稱、d 說明、u 連結
 const D=[
+{n:'超高層塔冠屏架案例圖集（v5）',d:'8 件同類案例的支撐方式、柱腳與斷面，並與本案兩個方案比較。圖片由原網站載入。檔案日期 115/12/30。',u:'/projects/11301D/crown-cases/'},
 {n:'屋頂帆形結構 3D 與 SAP 分析結果（v6）',d:'辦公冠頂與住宅屋頂的 3D 模型、應力比、位移與柱底反力。檔案日期 115/12/28。',u:'/projects/11301D/roof-sail/'},
 ];
 document.getElementById('o').innerHTML='<section><h2>專案資料</h2>'+D.map(x=>`<article><div><h3><a href="${x.u}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${x.n}</a></h3><p>${x.d}</p></div><a class="b" href="${x.u}" target="_blank" rel="noopener">開啟</a></article>`).join('')+'</section>';
