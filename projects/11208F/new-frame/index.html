@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>85大樓 B–D／2–3 結構骨架與現場量體示意</title>
+<!-- 字型：Noto Sans TC（Google Fonts），無網路時退回系統字型 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ===== 色彩變數：淺色（圖紙灰）／深色兩組 ===== */
+  :root{
+    --paper:#EEF1F3; --ink:#1F2A33; --ink-2:#56626C; --rule:#C4CCD2; --panel:#FFFFFF; --accent:#2F6FAE;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --paper:#161B20; --ink:#E3E8EC; --ink-2:#9AA6B0; --rule:#34404A; --panel:#1E252C; --accent:#7FB1E3; color-scheme: dark; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:14px}
+  /* 3D 畫布佔滿視窗 */
+  #wrap{position:fixed;inset:0;cursor:grab;touch-action:none}
+  #wrap:active{cursor:grabbing}
+  canvas{display:block}
+  #lab{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  /* 標籤樣式：g＝格線、lv＝樓層、m＝構件、v＝現場量體 */
+  .g{position:absolute;width:24px;height:24px;border:1px solid var(--ink);border-radius:50%;
+     font-size:12px;line-height:22px;text-align:center;background:var(--panel);transform:translate(-50%,-50%)}
+  .lv{position:absolute;font-size:12px;font-weight:500;padding:1px 6px;border-left:2px solid var(--ink);
+      background:var(--panel);transform:translate(0,-50%);white-space:nowrap}
+  .m{position:absolute;font-size:12px;color:var(--ink-2);transform:translate(-50%,-50%);white-space:nowrap}
+  .n1,.n2,.n3{position:absolute;font-size:16px;font-weight:700;text-shadow:0 0 3px var(--paper),0 0 3px var(--paper);transform:translate(-50%,-50%);white-space:nowrap}
+  .n1{color:#D63AAF} .n2{color:#7B3FD4} .n3{color:#E24B4A}
+  .v{position:absolute;font-size:12px;color:var(--accent);transform:translate(-50%,-50%);white-space:nowrap}
+  /* 工具列 */
+  #bar{position:fixed;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;
+       padding:8px 12px;background:var(--panel);border:1px solid var(--rule);border-radius:6px;z-index:2}
+  #bar label{display:flex;align-items:center;gap:4px;color:var(--ink-2);cursor:pointer}
+  #bar button{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--rule);
+       border-radius:4px;padding:4px 10px;cursor:pointer}
+  #bar button:hover{border-color:var(--ink-2)}
+  #bar button:focus-visible,#bar input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .sep{width:1px;height:20px;background:var(--rule)}
+  /* 圖例（左下）與圖框標題欄（右下） */
+  #legend{position:fixed;left:12px;bottom:12px;padding:10px 12px;background:var(--panel);border:1px solid var(--rule);
+          border-radius:6px;font-size:12px;color:var(--ink-2);display:grid;gap:5px;z-index:2}
+  #legend i{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:0}
+  #title{position:fixed;right:12px;bottom:12px;background:var(--panel);border:1px solid var(--ink);z-index:2;
+         display:grid;grid-template-columns:auto auto;font-size:12px;min-width:300px}
+  #title div{padding:5px 10px;border-top:1px solid var(--rule)}
+  #title .t{grid-column:1/3;font-size:15px;font-weight:500;border-top:none;padding:8px 10px}
+  #title .k{color:var(--ink-2);border-right:1px solid var(--rule)}
+  @media (max-width:720px){ #title{display:none} }
+</style>
+</head>
+<body>
+
+<!-- ===== 工具列：圖層開關與視角 ===== -->
+<div id="bar">
+  <label><input type="checkbox" id="tV" checked>現場量體</label>
+  <label><input type="checkbox" id="tSh" checked>外殼</label>
+  <label><input type="checkbox" id="tAr" checked>傳力箭頭</label>
+  <label><input type="checkbox" id="tLb" checked>標籤</label>
+  <label><input type="checkbox" id="tN" checked>新增構件尺寸</label>
+  <span class="sep"></span>
+  <button id="rst">等角視</button>
+  <button id="vP">空拍方向</button>
+  <button id="v2">Line 2 立面</button>
+  <button id="vB">Line B 立面</button>
+  <button id="vT">俯視</button>
+</div>
+
+<div id="wrap"><canvas id="cv"></canvas><div id="lab"></div></div>
+
+<!-- ===== 圖例 ===== -->
+<div id="legend">
+  <span><i style="background:#1D9E75"></i>既有結構</span>
+  <span><i style="background:#D63AAF"></i>新增 RH700×300×13×24</span>
+  <span><i style="background:#7B3FD4"></i>新增 RH600×200×11×17</span>
+  <span><i style="background:#E24B4A"></i>新增 BOX300×300×25</span>
+  <span><i style="background:#378ADD;opacity:.8;outline:1px solid #185FA5"></i>現場量體</span>
+  <span><i style="background:#BA7517"></i>傳力方向</span>
+  <span><i style="background:#8F8A80;opacity:.75"></i>外殼</span>
+  <span style="margin-top:4px">拖曳旋轉，滾輪縮放</span>
+  <span>僅供討論，不得用於施工或送審，須由負責人覆核</span>
+</div>
+
+<!-- ===== 圖框標題欄 ===== -->
+<div id="title">
+  <div class="t">85大樓 B–D／2–3 結構骨架與現場量體（含新增構架）</div>
+  <div class="k">樓層</div><div>43F～47F</div>
+  <div class="k">基準</div><div>44F T.O.S. ±0（EL+188.450）</div>
+  <div class="k">日期</div><div>2026/10/29</div>
+  <div class="k">用途</div><div>示意，僅供理解結構關係</div>
+</div>
+
+<!-- three.js r128（UMD 版，固定版本） -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* =========================================================
+   座標系統：X＝Line 2 → Line 3、Y＝Line B → Line D、Z＝高程
+   原點＝B/2 交點，Z=0 為 44F T.O.S.，單位 m
+   ========================================================= */
+const L  = 10.16;         // Line 2–3 間距；B–C 間距
+const YD = 18.71;         // B–D 距離（10.16＋8.55）
+const h  = 5.08;          // 冠頂立柱 P2、PB 位置
+const q  = 4.0;           // 洗窗機平台邊長
+const pz = 5.12;          // 洗窗機平台面高程（EL+193.570）
+const YP = 12.2;          // Line 2 C–D 段短柱位置
+
+/* ----- 渲染器、場景、燈光 ----- */
+const wrap = document.getElementById('wrap'), cv = document.getElementById('cv'), lab = document.getElementById('lab');
+let W = window.innerWidth, H = window.innerHeight;
+const R = new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true});
+R.setPixelRatio(window.devicePixelRatio); R.setSize(W, H);
+const S = new THREE.Scene();
+S.add(new THREE.AmbientLight(0xffffff, 0.7));
+const dl = new THREE.DirectionalLight(0xffffff, 0.6); dl.position.set(-15, 25, 20); S.add(dl);
+
+/* ----- 正投影相機（以球座標繞目標點旋轉） ----- */
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -500, 500);
+const T = new THREE.Vector3(5.08, 2.5, -9.35);   // 視角中心（範圍中央）
+const V0 = {th:-0.75, ph:1.12, fs:32};            // 預設等角視
+let th = V0.th, ph = V0.ph, fs = V0.fs;
+function upd(){
+  const a = W / H;
+  cam.left = -fs*a/2; cam.right = fs*a/2; cam.top = fs/2; cam.bottom = -fs/2; cam.updateProjectionMatrix();
+  cam.position.set(T.x + 100*Math.sin(ph)*Math.sin(th), T.y + 100*Math.cos(ph), T.z + 100*Math.sin(ph)*Math.cos(th));
+  cam.lookAt(T);
+}
+
+/* 結構座標 (X,Y,Z) → three.js 座標 (x, y上, z) */
+const P = (x, y, z) => new THREE.Vector3(x, z, -y);
+const COL = {m:0x1D9E75, c:0x1D9E75, w:0x1D9E75, n:0xD63AAF, n1:0xD63AAF, n2:0x7B3FD4, n3:0xE24B4A, g:0x888780, l:0xBA7517, v:0x378ADD}; // m/c/w＝既有結構（統一色），n＝新增構件
+
+/* 圖層群組：結構／外殼／傳力箭頭／現場量體 */
+const grp = new THREE.Group(), sh = new THREE.Group(), ag = new THREE.Group(), vg = new THREE.Group();
+S.add(grp, sh, ag, vg);
+
+/* ----- 繪圖工具函式 ----- */
+// 桿件：以方柱表示，s＝顯示斷面寬（m），k＝顏色類別
+function bar(a, b, s, k, g){
+  const A = P(...a), B = P(...b), d = B.clone().sub(A), len = d.length();
+  const me = new THREE.Mesh(new THREE.BoxGeometry(s, len, s), new THREE.MeshLambertMaterial({color:COL[k]}));
+  me.position.copy(A).add(B).multiplyScalar(0.5);
+  me.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), d.normalize());
+  (g || grp).add(me);
+}
+// H 型鋼梁：以上下翼板＋腹板三片鋼板組成，呈現實際 H 斷面
+// a、b＝梁頂點座標；Bw＝翼板寬、D＝梁深、tw＝腹板厚、tf＝翼板厚（單位 m）
+function beam(a, b, Bw, D, tw, tf, k){
+  const A = P(a[0],a[1],a[2]-D/2), Bp = P(b[0],b[1],b[2]-D/2);
+  const len = A.distanceTo(Bp);
+  const mat = new THREE.MeshLambertMaterial({color:COL[k]});
+  const g = new THREE.Group();
+  const top = new THREE.Mesh(new THREE.BoxGeometry(Bw, tf, len), mat); top.position.y =  D/2 - tf/2;   // 上翼板
+  const bot = new THREE.Mesh(new THREE.BoxGeometry(Bw, tf, len), mat); bot.position.y = -D/2 + tf/2;   // 下翼板
+  const web = new THREE.Mesh(new THREE.BoxGeometry(tw, D-2*tf, len), mat);                             // 腹板
+  g.add(top, bot, web);
+  g.position.copy(A).add(Bp).multiplyScalar(0.5);
+  g.lookAt(Bp);                        // 長向對齊梁軸，梁深維持鉛直
+  grp.add(g);
+}
+// 箱型柱：四片鋼板圍成中空斷面；p＝柱腳點，top＝柱頂高程，Bw＝外寬，t＝板厚
+function column(p, top, Bw, t, k){
+  const H0 = top - p[2], mat = new THREE.MeshLambertMaterial({color:COL[k]});
+  const g = new THREE.Group();
+  [[0, (Bw-t)/2, Bw, t], [0, -(Bw-t)/2, Bw, t], [(Bw-t)/2, 0, t, Bw-2*t], [-(Bw-t)/2, 0, t, Bw-2*t]].forEach(r => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(r[2], H0, r[3]), mat);
+    m.position.set(r[0], 0, r[1]); g.add(m);
+  });
+  // 柱頂端板（示意），讓箱型斷面可辨識：只畫外框線
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(Bw, 0.001, Bw)), new THREE.LineBasicMaterial({color:COL[k]}));
+  e.position.y = H0/2; g.add(e);
+  g.position.copy(P(p[0], p[1], (p[2]+top)/2)); grp.add(g);
+}
+// 虛線（樓層框線、格線）
+function ln(pts, op){
+  const geo = new THREE.BufferGeometry().setFromPoints(pts.map(p => P(...p)));
+  const l = new THREE.Line(geo, new THREE.LineDashedMaterial({color:COL.g, dashSize:0.5, gapSize:0.35, transparent:true, opacity:op}));
+  l.computeLineDistances(); grp.add(l);
+}
+// 傳力箭頭
+function arr(a, b){
+  const A = P(...a), B = P(...b), d = B.clone().sub(A), len = d.length();
+  ag.add(new THREE.ArrowHelper(d.normalize(), A, len, COL.l, 0.7, 0.45));
+}
+// 現場量體：半透明方塊＋邊線
+function vol(x0, y0, z0, x1, y1, z1, op){
+  const g = new THREE.BoxGeometry(x1-x0, z1-z0, y1-y0);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:COL.v, transparent:true, opacity:Math.min(0.5,(op||0.16)*2), depthWrite:false})); // 不透明度加倍
+  m.position.copy(P((x0+x1)/2, (y0+y1)/2, (z0+z1)/2)); vg.add(m);
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({color:0x185FA5})); // 邊線加深
+  e.position.copy(m.position); vg.add(e);
+}
+// 現場量體：直立圓柱（排氣管、冷卻水塔風扇）
+function cyl(x, y, z0, z1, r, op){
+  const g = new THREE.CylinderGeometry(r, r, z1-z0, 28);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:COL.v, transparent:true, opacity:Math.min(0.55,(op||0.3)*1.7), depthWrite:false}));
+  m.position.copy(P(x, y, (z0+z1)/2)); vg.add(m);
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(g, 30), new THREE.LineBasicMaterial({color:0x185FA5}));
+  e.position.copy(m.position); vg.add(e);
+}
+// 現場量體：任意方向圓柱（水平風管、吊臂）
+function hcyl(a, b, r){
+  const A = P(...a), B = P(...b), d = B.clone().sub(A), len = d.length();
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 16), new THREE.MeshBasicMaterial({color:COL.v, transparent:true, opacity:0.5, depthWrite:false}));
+  m.position.copy(A).add(B).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), d.normalize()); vg.add(m);
+}
+// 水平面（樓版、格柵、平台面）
+function slab(x0, y0, x1, y1, z, op, c, g){
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(x1-x0, y1-y0), new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:op, side:THREE.DoubleSide, depthWrite:false}));
+  m.rotation.x = -Math.PI/2; m.position.copy(P((x0+x1)/2, (y0+y1)/2, z)); (g || grp).add(m);
+}
+// 外殼：沿頂緣曲線往下拉到 44F 的半透明曲面
+function shell(pts){
+  const c = new THREE.CatmullRomCurve3(pts.map(p => P(...p))), tp = c.getPoints(100), pos = [];
+  for (let i = 0; i < tp.length-1; i++){
+    const a = tp[i], b = tp[i+1];
+    pos.push(a.x,a.y,a.z, b.x,b.y,b.z, a.x,0,a.z,  b.x,b.y,b.z, b.x,0,b.z, a.x,0,a.z);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  // 外殼面：加深顏色與不透明度，使外殼更明顯
+  sh.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:0x8F8A80, transparent:true, opacity:0.38, side:THREE.DoubleSide, depthWrite:false})));
+  // 外殼頂緣與底緣輪廓線
+  sh.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(tp), new THREE.LineBasicMaterial({color:0x5F5E5A})));
+  sh.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(tp.map(p => new THREE.Vector3(p.x,0,p.z))), new THREE.LineBasicMaterial({color:0x5F5E5A})));
+  // 外殼直向分割線（每 5 個取樣點一條），表現殼面
+  const rib = [];
+  for (let i = 0; i < tp.length; i += 5){ rib.push(tp[i].x,tp[i].y,tp[i].z, tp[i].x,0,tp[i].z); }
+  const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rib, 3));
+  sh.add(new THREE.LineSegments(rg, new THREE.LineBasicMaterial({color:0x5F5E5A, transparent:true, opacity:0.45})));
+}
+
+/* =========================================================
+   0. 斷面庫（單位 m）
+   H＝[翼寬, 梁深, 腹板厚, 翼板厚]；BX＝[寬, 深, 板厚]；L＝[肢寬, 肢厚]
+   ========================================================= */
+const SEC = {
+  C800 :['BX',0.80,0.80,0.020],        // □800×800×20×20（B/2、C/2、B/3、C/3）
+  H800 :['H', 0.60,0.80,0.020,0.034],  // H800×600×20×34（D/2、D/3）
+  G900a:['H', 0.36,0.90,0.020,0.025],  // H900×360×20×25（43F B–C 跨大梁）
+  G900b:['H', 0.36,0.90,0.014,0.036],  // H900×360×14×36（43F C–D 跨大梁、44F D 線 b77）
+  B400a:['BX',0.40,0.40,0.022],        // □400×400×22×22（44F、45F 梁、Line 3 斜撐）
+  B400b:['BX',0.40,0.40,0.020],        // □400×400×20×20（P2、PB）
+  B400c:['BX',0.40,0.40,0.009],        // □400×400×9×9（冠頂梁、斜梁、平台柱、短柱）
+  HP   :['H', 0.175,0.35,0.007,0.011], // b80 平台梁（以 H350×175 示意）
+  L150 :['L', 0.15,0.011]              // L150×150×11 角鋼斜撐
+};
+
+/* 依斷面庫繪製桿件：H 型為上下翼板＋腹板，箱型為四片板，角鋼為兩肢
+   a、b＝節點座標；top＝true 時梁頂對齊節點高程（樓層梁），否則以中心線對齊 */
+function member(a, b, key, k, top){
+  const sd = SEC[key];
+  const dz = (top && sd[0] !== 'L') ? sd[2]/2 : 0;
+  const A = P(a[0],a[1],a[2]-dz), Bp = P(b[0],b[1],b[2]-dz), len = A.distanceTo(Bp);
+  const mat = new THREE.MeshLambertMaterial({color:COL[k]}), g = new THREE.Group();
+  const add = (w, hh, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, hh, len), mat); m.position.set(x, y, 0); g.add(m); };
+  if (sd[0] === 'H'){            // H 型：上翼板、下翼板、腹板
+    const [, Bw, D, tw, tf] = sd;
+    add(Bw, tf, 0,  D/2 - tf/2); add(Bw, tf, 0, -D/2 + tf/2); add(tw, D - 2*tf, 0, 0);
+  } else if (sd[0] === 'BX'){    // 箱型：上下板＋左右板
+    const [, Bw, D, t] = sd;
+    add(Bw, t, 0, D/2 - t/2); add(Bw, t, 0, -D/2 + t/2);
+    add(t, D - 2*t,  Bw/2 - t/2, 0); add(t, D - 2*t, -Bw/2 + t/2, 0);
+  } else {                       // 角鋼：水平肢＋垂直肢
+    const [, bL, t] = sd;
+    add(bL, t, 0, -bL/2 + t/2); add(t, bL - t, -bL/2 + t/2, t/2);
+  }
+  g.position.copy(A).add(Bp).multiplyScalar(0.5);
+  const d = Bp.clone().sub(A).normalize();
+  if (Math.abs(d.y) > 0.999) g.rotation.x = -Math.PI/2;   // 柱：長向轉為鉛直
+  else g.lookAt(Bp);                                       // 梁：長向對齊梁軸，梁深維持鉛直
+  grp.add(g);
+}
+
+/* =========================================================
+   1. 主柱、主梁
+   ========================================================= */
+member([0,0,-3.2],[0,0,9.0],'C800','m');     // B/2 柱，貫通至冠頂
+member([0,L,-3.2],[0,L,5.4],'C800','m');     // C/2 柱，柱頂 +5.4
+member([0,YD,-3.2],[0,YD,3.2],'H800','m');   // D/2 柱，柱頂約 45F
+member([L,0,-3.2],[L,0,2.7],'C800','m');     // B/3 柱，柱頂 +2.7
+member([L,L,-3.2],[L,L,0],'C800','m');       // C/3 柱，柱頂 44F
+member([L,YD,-3.2],[L,YD,0],'H800','m');     // D/3 柱，柱頂 44F
+// 43F 大梁
+member([0,0,-3.2],[0,L,-3.2],'G900a','m',true);  member([0,L,-3.2],[0,YD,-3.2],'G900b','m',true);  // Line 2
+member([L,0,-3.2],[L,L,-3.2],'G900a','m',true);  member([L,L,-3.2],[L,YD,-3.2],'G900b','m',true);  // Line 3
+member([0,0,-3.2],[L,0,-3.2],'G900a','m',true);                                                    // B 線
+member([0,L,-3.2],[L,L,-3.2],'G900a','m',true);                                                    // C 線
+member([0,YD,-3.2],[L,YD,-3.2],'G900b','m',true);                                                  // D 線
+// 44F 梁
+member([0,0,0],[0,L,0],'B400a','m',true);  member([0,L,0],[0,YD,0],'B400a','m',true);   // Line 2
+member([L,0,0],[L,YD,0],'B400a','m',true);                                             // Line 3
+member([0,0,0],[L,0,0],'B400a','m',true);                                              // B 線
+member([0,L,0],[L,L,0],'B400a','m',true);                                              // C 線
+member([0,YD,0],[L,YD,0],'G900b','m',true);                                            // D 線 b77
+// 45F 梁、Line 3 斜撐
+member([0,0,3.2],[0,L,3.2],'B400a','m',true);    // Line 2 的 45F 梁（B–C）
+member([L,0,2.7],[L,2.7,0],'B400a','m');         // Line 3 斜撐（1:1）
+// 43F C–D 跨水平 X 撐
+member([0,L,-3.2],[L,YD,-3.2],'L150','m');  member([L,L,-3.2],[0,YD,-3.2],'L150','m');
+// Line 2 C–D 段：短柱＋斜屋頂梁
+member([0,YP,0],[0,YP,2.1],'B400c','m');
+member([0,YP,2.1],[0,YD,3.2],'B400c','m');
+
+/* =========================================================
+   2. 冠頂骨架（B–C／2–3）
+   ========================================================= */
+member([0,h,-3.2],[0,h,8.4],'B400b','m');        // P2：自 43F 起立
+member([h,0,-3.2],[h,0,8.4],'B400b','m');        // PB：自 43F 起立
+member([0,0,3.2],[h,0,3.2],'B400c','m',true);    // B 線 45F 梁
+member([0,0,6.4],[0,h,6.4],'B400c','m',true);    // 46F 梁
+member([0,0,6.4],[h,0,6.4],'B400c','m',true);
+member([0,0,8.4],[0,h,8.4],'B400c','m',true);    // 冠頂梁
+member([0,0,8.4],[h,0,8.4],'B400c','m',true);
+member([0,h,8.4],[0,L,5.4],'B400c','m');         // Line 2 斜梁：P2 頂 → C/2 頂
+member([h,0,6.4],[L,0,2.7],'B400c','m');         // B 線斜梁：PB → B/3 頂
+
+/* =========================================================
+   3. 洗窗機平台（□400×400×9 支柱、b80 梁、L150 X 撐）
+   ========================================================= */
+[[q,0],[q,q],[0,q]].forEach(p => member([p[0],p[1],0],[p[0],p[1],pz],'B400c','m'));
+[[[0,0],[q,0]],[[q,0],[q,q]],[[q,q],[0,q]],[[0,q],[0,0]]].forEach(e => member([e[0][0],e[0][1],pz],[e[1][0],e[1][1],pz],'HP','m',true));
+member([q,0,0],[q,q,pz],'L150','m'); member([q,q,0],[q,0,pz],'L150','m');
+member([0,q,0],[q,q,pz],'L150','m'); member([q,q,0],[0,q,pz],'L150','m');
+/* =========================================================
+   3a. 新增構架（洋紅色）
+   - C/3 柱自 44F 往上延伸至 +2.7
+   - Line 3 梁：B/3 柱頂 → C/3（+2.7）
+   - C 線梁：C/3 → C/2，水平 +2.7
+   - 中間梁：沿 X=5.08（PB 位置），B 線 → C 線，水平 +2.7
+   - 橫梁①②：沿 Y=5.08（P2 位置），Line 3 → 中間梁 → P2，水平 +2.7
+   - 新增構件全部水平，梁頂高程 +2.7（＝B/3 柱頂）
+   - 斷面：Line 3／C 線／中間梁 RH700×300×13×24；橫梁①② RH600×200×11×17；C/3 柱延伸 BOX300×300×25
+   ========================================================= */
+// 新增構件以實際斷面尺寸顯示；梁頂齊平 +2.7（T.O.S.）
+column([L,L,0],2.7,0.30,0.025,'n3');                 // C/3 柱延伸：BOX 300×300×25
+beam([L,0,2.7],[L,L,2.7],0.30,0.70,0.013,0.024,'n1');           // Line 3 梁：RH700×300×13×24
+beam([L,L,2.7],[0,L,2.7],0.30,0.70,0.013,0.024,'n1');           // C 線梁：RH700×300×13×24
+beam([h,0,2.7],[h,L,2.7],0.30,0.70,0.013,0.024,'n1');           // 中間梁：RH700×300×13×24
+beam([L,h,2.7],[h,h,2.7],0.20,0.60,0.011,0.017,'n2');           // 橫梁①：RH600×200×11×17
+beam([h,h,2.7],[0,h,2.7],0.20,0.60,0.011,0.017,'n2');           // 橫梁②：RH600×200×11×17
+
+/* 樓版示意：B–C 跨 44F 樓版、C–D 跨 44F 格柵 */
+slab(0,0,L,L,0,0.08,COL.g);
+slab(0,L,L,YD,0,0.05,COL.g);
+
+/* =========================================================
+   4. 外殼（Line 2 沿線 B→D、B 線沿線 2→3，位於外牆線外 0.66 m）
+   ========================================================= */
+shell([[-0.66,-0.66,9.0],[-0.66,1.5,9.7],[-0.66,3.0,9.1],[-0.66,4.3,9.6],[-0.66,7.0,7.4],[-0.66,9.9,5.6],
+       [-0.66,10.6,3.0],[-0.66,YP,2.4],[-0.66,15.5,2.9],[-0.66,YD,3.6]]);
+shell([[-0.66,-0.66,9.0],[1.5,-0.66,9.7],[3.0,-0.66,9.1],[4.3,-0.66,9.6],[6.5,-0.66,6.0],[L,-0.66,3.0]]);
+
+/* =========================================================
+   5. 現場量體（半透明）
+   ========================================================= */
+vol(-0.6,9.4,0, 1.0,10.9,6.0, 0.2);    // C/2 包覆柱
+vol(1.0,4.6,3.6, 3.0,10.0,6.2, 0.16);  // 大型包覆框
+vol(1.4,4.4,0, 2.6,5.6,3.6, 0.2);      // 門型框：柱
+vol(1.4,5.6,2.6, 2.6,9.4,3.6, 0.2);    // 門型框：梁
+vol(0.5,0.5,pz, 3.5,3.5,7.6, 0.18);    // 立地式吊架
+slab(3.5,1.0,8.5,9.0,2.4,0.4,COL.v,vg);  // 設備平台
+cyl(4.5,2.5,0,6.2,0.55); cyl(5.2,5.0,0,6.6,0.55); cyl(4.5,7.5,0,6.0,0.55); // 排氣管
+hcyl([3.2,3.0,1.8],[3.2,9.0,1.8],0.5); // 水平風管
+vol(0.8,11.0,-3.2, 9.4,18.0,0, 0.12);  // 冷卻水塔本體（43F～44F）
+cyl(5.08,14.4,0,1.2,2.2,0.22);         // 冷卻水塔風扇罩
+
+/* =========================================================
+   6. 樓層框線與格線
+   ========================================================= */
+const LV = [[-3.2,'43F'],[0,'44F'],[3.2,'45F'],[6.4,'46F'],[9.6,'47F']];
+LV.forEach(l => ln([[0,0,l[0]],[L,0,l[0]],[L,YD,l[0]],[0,YD,l[0]],[0,0,l[0]]],0.3));
+[0,L,YD].forEach(y => ln([[-3,y,-3.2],[L+2,y,-3.2]],0.8));
+[0,L].forEach(x => ln([[x,-3,-3.2],[x,YD+2,-3.2]],0.8));
+
+/* =========================================================
+   7. 傳力箭頭
+   ========================================================= */
+arr([-1.6,3.0,9.3],[-0.5,3.0,8.4]); arr([3.0,-1.6,9.3],[3.0,-0.5,8.4]);  // 外殼 → 骨架
+arr([0,h,1.6],[0,h,-2.8]); arr([h,0,1.6],[h,0,-2.8]);                   // P2、PB → 43F 大梁
+arr([0,L,7.4],[0,L,5.8]); arr([L,0,4.7],[L,0,3.1]);                     // 斜梁 → C/2、B/3 柱頂
+arr([q,q,2.0],[q,q,0.4]);                                               // 洗窗機平台 → 44F 梁
+arr([5.08,14.4,-0.4],[5.08,14.4,-2.8]);                                 // 冷卻水塔 → 43F
+arr([0,YP,1.6],[0,YP,0.3]);                                             // 短柱 → 44F 梁
+[[0,0],[0,L],[0,YD],[L,0],[L,L],[L,YD]].forEach(p => arr([p[0],p[1],-3.6],[p[0],p[1],-6.0])); // 主柱往下
+
+/* =========================================================
+   8. 文字標籤（HTML 疊加，每幀投影定位）
+   ========================================================= */
+const LB = [
+  [[-3.8,0,-3.2],'B','g'],[[-3.8,L,-3.2],'C','g'],[[-3.8,YD,-3.2],'D','g'],
+  [[0,-3.8,-3.2],'2','g'],[[L,-3.8,-3.2],'3','g'],
+  [[0.3,-0.9,9.6],'B/2','m'],[[0,h,9.0],'P2','m'],[[h,0,9.0],'PB','m'],
+  [[0,L+1.0,5.8],'C/2 +5.4','m'],[[L+0.9,-0.9,3.2],'B/3 +2.7','m'],[[0,YD+1.0,3.6],'D/2','m'],
+  [[0,YP+0.9,2.6],'短柱','m'],[[L,2.6,0.9],'Line 3 斜撐','m'],[[q+0.5,q+0.5,pz-0.6],'洗窗機平台 +5.12','m'],
+  [[5.08,YD+1.2,-0.6],'D 線 b77 大梁','m'],
+  [[L+0.8,L*0.55,3.4],'Line 3 梁 RH700×300×13×24','n1'],[[h,L*0.75,3.4],'中間梁 RH700×300×13×24','n1'],[[L*0.5,L+0.6,3.4],'C 線梁 RH700×300×13×24','n1'],[[L+0.9,L+0.9,1.3],'C/3 柱延伸 BOX300×300×25','n3'],[[7.6,h,3.3],'橫梁① RH600×200×11×17','n2'],[[2.5,h,3.3],'橫梁② RH600×200×11×17','n2'],
+  [[-0.2,10.2,6.6],'C/2 包覆柱','v'],[[2.0,7.3,6.7],'大型包覆框','v'],[[2.0,5.0,-0.3],'門型框','v'],
+  [[2.0,2.0,8.1],'立地式吊架','v'],[[6.0,5.0,7.2],'排氣管與設備平台','v'],
+  [[5.08,14.4,1.8],'冷卻水塔','v'],[[3.2,9.6,1.0],'水平風管','v']
+];
+LV.forEach(l => LB.push([[L+1.2,YD+1.2,l[0]], l[1]+' '+(l[0]===0?'±0':(l[0]>0?'+':'−')+Math.abs(l[0]).toFixed(1)),'lv']));
+lab.innerHTML = LB.map(l => '<span class="'+l[2]+'">'+l[1]+'</span>').join('');
+
+function place(){
+  const ch = lab.children, on = tLb.checked, vo = tV.checked, nn = tN.checked;
+  LB.forEach((l,i) => {
+    const v = P(...l[0]).project(cam);
+    ch[i].style.left = ((v.x+1)/2*W)+'px'; ch[i].style.top = ((1-v.y)/2*H)+'px';
+    ch[i].style.display = ((l[2]==='m' && !on) || (l[2][0]==='n' && !nn) || (l[2]==='v' && (!on || !vo))) ? 'none' : '';
+  });
+}
+
+/* =========================================================
+   9. 介面操作：圖層開關、視角按鈕、拖曳旋轉、滾輪縮放
+   ========================================================= */
+const tV = document.getElementById('tV'), tSh = document.getElementById('tSh'),
+      tAr = document.getElementById('tAr'), tLb = document.getElementById('tLb'), tN = document.getElementById('tN');
+tV.addEventListener('change', e => vg.visible = e.target.checked);
+tSh.addEventListener('change', e => sh.visible = e.target.checked);
+tAr.addEventListener('change', e => ag.visible = e.target.checked);
+document.getElementById('rst').onclick = () => { th=V0.th; ph=V0.ph; fs=V0.fs; };
+document.getElementById('vP').onclick  = () => { th=Math.PI/2+0.25; ph=0.85; fs=32; };   // 由 Line 3 外側、偏 D 方向往 Line 2 看
+document.getElementById('v2').onclick  = () => { th=-Math.PI/2; ph=Math.PI/2-0.001; fs=30; };
+document.getElementById('vB').onclick  = () => { th=0; ph=Math.PI/2-0.001; fs=22; };
+document.getElementById('vT').onclick  = () => { th=0; ph=0.001; fs=30; };
+
+let drag = false, px = 0, py = 0;
+wrap.addEventListener('pointerdown', e => { drag=true; px=e.clientX; py=e.clientY; wrap.setPointerCapture(e.pointerId); });
+wrap.addEventListener('pointermove', e => {
+  if (!drag) return;
+  th -= (e.clientX-px)*0.01;
+  ph = Math.min(Math.PI-0.01, Math.max(0.001, ph-(e.clientY-py)*0.01));
+  px = e.clientX; py = e.clientY;
+});
+wrap.addEventListener('pointerup', () => { drag=false; });
+wrap.addEventListener('wheel', e => { e.preventDefault(); fs = Math.min(70, Math.max(8, fs*(1+e.deltaY*0.001))); }, {passive:false});
+
+/* 視窗尺寸變動時重設畫布 */
+window.addEventListener('resize', () => { W=window.innerWidth; H=window.innerHeight; R.setSize(W,H); });
+
+/* 繪圖迴圈 */
+(function loop(){ upd(); R.render(S, cam); place(); requestAnimationFrame(loop); })();
+</script>
+</body>
+</html>

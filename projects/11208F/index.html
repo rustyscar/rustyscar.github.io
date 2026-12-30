@@ -12,6 +12,7 @@ a.b,button.b{display:inline-block;line-height:44px;height:44px;border:0;border-r
 {
 // 執行環境：任何新版瀏覽器，無相依套件。新增內容：在 D 最前面加一行。n 名稱、d 說明、u 連結
 const D=[
+{n:'B–D／2–3 結構骨架與新增構架 3D',d:'43F～47F 的既有結構、新增構架與現場量體，可切換圖層與視角。檔案日期 2026/10/29，示意用。',u:'/projects/11208F/new-frame/'},
 {n:'通廊落柱方案 3D',d:'通廊新設柱的施工順序，共 7 個步驟，可切換視角與剖面。位置由平面圖影像量讀，部分尺寸為假設。',u:'/projects/11208F/corridor-columns/'},
 ];
 document.getElementById('o').innerHTML='<section><h2>專案資料</h2>'+D.map(x=>`<article><div><h3><a href="${x.u}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${x.n}</a></h3><p>${x.d}</p></div><a class="b" href="${x.u}" target="_blank" rel="noopener">開啟</a></article>`).join('')+'</section>';
