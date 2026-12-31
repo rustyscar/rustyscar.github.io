@@ -80,22 +80,43 @@ h1 { font-size:48px; font-weight:700; line-height:1.2; }
 .snug .grid { margin-top:14px; }
 
 /* 固定 1920x1080 版面，依視窗寬度縮放 */
-.cell p, .cell li { text-wrap:balance; }
-body { margin:0; background:#D9DCDF; }
-.page { width:calc(1920px * var(--k,.6)); height:calc(1080px * var(--k,.6)); margin:24px auto; overflow:hidden; }
+.cell p, .cell li { text-wrap:pretty; }
+html, body { height:100%; }
+body { display:flow-root; height:auto; margin:0; background:#D9DCDF; font-family:'Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei','PingFang TC',Arial,sans-serif; }
+/* 四個分頁格：取自內頁的深藍、藍、灰藍 */
+.t1 { --c:#16263A; --l:#D0D7E0; }
+.t2 { --c:#1F5FBF; --l:#DCE7F9; }
+.t3 { --c:#2F6F9F; --l:#D5E5F0; }
+.t4 { --c:#4F6178; --l:#E4E8ED; }
+nav { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; width:calc(1920px * var(--k,.6)); margin:12px auto 0; }
+nav button { font:inherit; font-size:19px; font-weight:700; height:56px; color:var(--c); background:var(--l); border:0; border-radius:6px 6px 0 0; padding:0 6px; cursor:pointer; }
+nav button:hover { box-shadow:inset 0 0 0 2px var(--c); }
+nav button[aria-selected=true] { color:#FAFAF7; background:var(--c); }
+nav button:focus-visible { outline:3px solid #16263A; outline-offset:-5px; }
+@media (max-width:700px) { nav button { font-size:14px; height:48px; } nav { gap:4px; } }
+.page { display:none; width:calc(1920px * var(--k,.6)); height:calc(1080px * var(--k,.6)); margin:0 auto 12px; border-top:6px solid var(--c); overflow:hidden; }
+.page.on { display:block; }
 .page > section { width:1920px; height:1080px; transform:scale(var(--k,.6)); transform-origin:0 0; overflow:hidden; }
 @page { size:1920px 1080px; margin:0; }
 @media print {
   * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  html, body { height:auto; }
   body { background:none; }
-  .page { width:1920px; height:1080px; margin:0; break-after:page; }
+  nav { display:none; }
+  .page { display:block; width:1920px; height:1080px; margin:0; border:0; break-after:page; }
   .page:last-of-type { break-after:auto; }
   .page > section { transform:none; }
 }
 </style>
 </head>
 <body>
-<div class="page"><section id="options" lang="zh-Hant-TW">
+<nav role="tablist" aria-label="簡報分頁">
+<button class="t1" role="tab">有哪些選擇</button>
+<button class="t2" role="tab">出事會怎樣</button>
+<button class="t3" role="tab">平常差在哪</button>
+<button class="t4" role="tab">花多少、選哪個</button>
+</nav>
+<div class="page t1"><section id="options" lang="zh-Hant-TW">
 <h1>四個方案：檔案、信箱、Office 一起看</h1>
 <p class="lead">把公司資料想成一座檔案櫃，方案的差別在於鑰匙怎麼管、信箱和 Office 用哪一種。</p>
 <div class="cards">
@@ -159,7 +180,7 @@ body { margin:0; background:#D9DCDF; }
 
 </section>
 </div>
-<div class="page"><section id="risks" class="roomy snug" lang="zh-Hant-TW">
+<div class="page t2"><section id="risks" class="roomy snug" lang="zh-Hant-TW">
 <h1>遇到狀況時，四個方案差在哪裡</h1>
 <div class="grid">
 <div class="row first">
@@ -177,11 +198,18 @@ body { margin:0; background:#D9DCDF; }
 <div class="cell"><p><b>風險最低</b></p><p>再限制私人電腦的使用</p></div>
 </div>
 <div class="row">
+<p class="label">惡意軟體<br>防護</p>
+<div class="cell"><p class="warn">看業者有沒有提供</p><p>Office 漏洞也沒有修補</p></div>
+<div class="cell"><p><b>基本防護</b></p><p>過濾垃圾信和惡意附件</p></div>
+<div class="cell pick"><p><b>基本防護＋連結檢查</b></p><p>點信中連結時再檢查一次</p></div>
+<div class="cell"><p><b>進階防護</b></p><p>可疑附件先隔離檢查，<br>電腦也能偵測和攔截勒索軟體</p></div>
+</div>
+<div class="row">
 <p class="label">信箱主機<br>故障</p>
 <div class="cell"><p class="warn">55 人都收發不了信</p><p>要等業者修好才能恢復</p></div>
-<div class="cell"><p><b>照常收發信</b></p><p>一個機房壞了，由其他機房接手</p></div>
-<div class="cell pick"><p><b>照常收發信</b></p><p>一個機房壞了，由其他機房接手</p></div>
-<div class="cell"><p><b>照常收發信</b></p><p>一個機房壞了，由其他機房接手</p></div>
+<div class="cell"><p><b>照常收發信</b></p><p>一處故障，由別處接手</p></div>
+<div class="cell pick"><p><b>照常收發信</b></p><p>一處故障，由別處接手</p></div>
+<div class="cell"><p><b>照常收發信</b></p><p>一處故障，由別處接手</p></div>
 </div>
 <div class="row">
 <p class="label">中毒或<br>硬碟壞掉</p>
@@ -216,7 +244,7 @@ body { margin:0; background:#D9DCDF; }
 
 </section>
 </div>
-<div class="page"><section id="daily" class="roomy snug" lang="zh-Hant-TW">
+<div class="page t3"><section id="daily" class="roomy snug" lang="zh-Hant-TW">
 <h1>日常使用時，四個方案差在哪裡</h1>
 <div class="grid">
 <div class="row first">
@@ -286,7 +314,7 @@ body { margin:0; background:#D9DCDF; }
 
 </section>
 </div>
-<div class="page"><section id="cost" class="tight" lang="zh-Hant-TW">
+<div class="page t4"><section id="cost" class="tight" lang="zh-Hant-TW">
 <h1>5 年要花多少，換到什麼</h1>
 <div class="grid">
 <div class="row first">
@@ -331,12 +359,27 @@ body { margin:0; background:#D9DCDF; }
 </section>
 </div>
 <script>
-// 依視窗寬度調整每頁大小
-function fit() {
-  var w = document.documentElement.clientWidth;
-  document.documentElement.style.setProperty('--k', Math.min(1, (w - (w > 700 ? 48 : 0)) / 1920));
+// 分頁：點上方頁籤，或按鍵盤左右鍵切換
+var tabs = [].slice.call(document.querySelectorAll('nav button'));
+var pages = [].slice.call(document.querySelectorAll('.page'));
+var cur = 0;
+function show(i) {
+  cur = Math.max(0, Math.min(pages.length - 1, i));
+  pages.forEach(function (p, n) { p.classList.toggle('on', n === cur); });
+  tabs.forEach(function (t, n) { t.setAttribute('aria-selected', n === cur); });
 }
-addEventListener('resize', fit); fit();
+tabs.forEach(function (t, n) { t.addEventListener('click', function () { show(n); }); });
+addEventListener('keydown', function (e) {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); show(cur + 1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(cur - 1); }
+});
+// 讓整頁剛好放進視窗
+function fit() {
+  var w = document.documentElement.clientWidth, h = window.innerHeight - 90;
+  var k = w > 700 ? Math.min((w - 24) / 1920, h / 1080) : w / 1920;
+  document.documentElement.style.setProperty('--k', k);
+}
+addEventListener('resize', fit); fit(); show(0);
 </script>
 </body>
 </html>
